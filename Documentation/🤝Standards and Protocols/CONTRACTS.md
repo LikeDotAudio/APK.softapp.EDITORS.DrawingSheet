@@ -108,3 +108,25 @@ The copies are generated. Do not edit them here. The source is `shared/` in the 
 ## Launcher entry and tests
 
 `display.json` names the launcher entry. `npm test` runs `node --test` (`package.json`).
+
+## Audit additions
+
+| Item | Content | Kept at |
+|---|---|---|
+| Block | `{type: 'drawingsheet', id, sheetSize, drawingCode, title, projectName, clientName, sheetNumber, sheetTotal, scaleText, engineer, drafter, date, currentRev, revisions[{rev, date, desc, by}]}` | `js/sheetModel.js:53` |
+| Sheet sizes (mm) | `ANSI_B` 431.8×279.4, `ANSI_C` 558.8×431.8, `ANSI_D` 863.6×558.8, `ISO_A3` 420×297, `ISO_A1` 841×594 | `js/sheetModel.js:4` |
+| Launcher entry | `display.json` `entrypoint`, `blockTypes`: `drawingsheet`, `sheet`, `titleblock` | `display.json` |
+| File names | Save & Return and download use the drawing code in lower case; Save Model uses the drawing code as typed | `js/app.js:45`, `js/app.js:215` |
+| Table ids | `drawingsheet-revisions`, `drawingsheet-discovered` | `js/app.js:146`, `js/app.js:210` |
+| Schema id | `apk.drawingsheet/ifc@1` | `js/ifc/sheetIfc.js:31` |
+| IFC content | `IfcProject` (Name = project, LongName = client); `IfcDocumentInformation` per revision, chained by `IfcDocumentInformationRelationship` `REVISION`; `IfcDocumentReference` + `IfcRelAssociatesDocument`; `IfcAnnotation` `DRAWING_SHEET` | `js/ifc/sheetIfc.js:39` |
+| `APK_DrawingSheet` | `Schema, SheetId, SheetSize, Width, Height, SheetNumber, SheetTotal, ScaleText, CurrentInRevisions` | `js/ifc/sheetIfc.js:75` |
+| Read errors | `SheetIfcError`, code `bad_input` | `js/ifc/sheetIfc.js:93` |
+| Time stamp | header and data are fixed: `1970-01-01T00:00:00.000Z` when no `timestamp` option | `js/ifc/sheetIfc.js:90` |
+| Writer helpers | `StepWriter`, `projectFrame` (mm, m², m³, s, kg, W; Model and Plan contexts), `stepHeader`, `psetWriter` | `js/ifc/stepWriter.js:11` |
+
+## Audit coverage
+
+Read in full: `js/sheetModel.js`, `js/app.js`, `js/ifc/sheetIfc.js`, `js/ifc/stepWriter.js`, `js/softappLink.js` (same bytes, read in EDITORS.DSPmockUp), `display.json`, `config/discovered.json`, `js/sheetSvg.js` (long markup lines cut after 110 characters).
+Read in part: `index.html` (buttons and script tags).
+Not read: `css/theme.css`, `package.json`, `README.md`, `scripts/vendor-ifc.mjs` (same bytes, read in EDITORS.AdapterBuddy), `test/`, `vendor/`.
